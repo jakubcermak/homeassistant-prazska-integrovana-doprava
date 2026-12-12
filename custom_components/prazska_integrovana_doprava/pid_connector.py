@@ -7,6 +7,8 @@ import asyncio
 
 import requests
 
+from .const import DEFAULT_DEPARTURES
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -36,8 +38,9 @@ class PidConnector:
     __cache_date: datetime
     __configured_stops: list[str]
 
-    def __init__(self, apikey) -> None:
+    def __init__(self, apikey, departures=DEFAULT_DEPARTURES) -> None:
         self._apikey = apikey
+        self.departures = departures
         self._apiheaders = {"X-Access-Token": apikey}
         self._bus_stops = {}
         self.__cache = None
@@ -70,7 +73,7 @@ class PidConnector:
         self.__cache_date = None
         self.__configured_stops = stops
         self.apiurl = (
-            "https://api.golemio.cz/v2/pid/departureboards?minutesAfter=600&limit=5&"
+            f"https://api.golemio.cz/v2/pid/departureboards?minutesAfter=600&limit={self.departures}&"
             + ("&".join([f"ids={ss}" for ss in stops]))
         )
         _LOGGER.debug("composed Golemio API url is %s", self.apiurl)

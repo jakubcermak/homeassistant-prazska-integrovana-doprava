@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import CONF_DEPARTURES, DEFAULT_DEPARTURES, DOMAIN
 from .pid_connector import PidConnector
 
 _LOGGER = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Store an instance of the "connecting" class that does the work of speaking
     # with your actual devices.
-    connector = PidConnector(entry.data[CONF_API_KEY])
+    connector = PidConnector(entry.data[CONF_API_KEY], departures_of(entry))
     if "stop_ids" in entry.data.keys():
         connector.set_stops(entry.data["stop_ids"])
 
@@ -41,9 +41,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+def departures_of(entry: ConfigEntry) -> int:
+    """Number of departure sensors chosen in the options."""
+    return entry.options.get(CONF_DEPARTURES, DEFAULT_DEPARTURES)
+
+
 async def update_listener(hass, entry):
     """Handle options update."""
     connector = hass.data[DOMAIN][entry.entry_id]
+    # A different number of departures means adding or removing sensors.
+    if connector.departures != departures_of(entry):
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
     connector.set_stops(entry.data["stop_ids"])
 
 

@@ -16,7 +16,13 @@ from homeassistant.const import CONF_API_KEY, CONF_SCAN_INTERVAL
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
 
-from .const import DOMAIN, CONF_STOP_ALL
+from .const import (
+    CONF_DEPARTURES,
+    CONF_STOP_ALL,
+    DEFAULT_DEPARTURES,
+    DOMAIN,
+    MAX_DEPARTURES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,6 +120,15 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                     else "",
                 ): str
                 for i in CONF_STOP_ALL
+            }
+        ).extend(
+            {
+                vol.Optional(
+                    CONF_DEPARTURES,
+                    default=self._config_entry.options.get(
+                        CONF_DEPARTURES, DEFAULT_DEPARTURES
+                    ),
+                ): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_DEPARTURES))
             }
         )
 
