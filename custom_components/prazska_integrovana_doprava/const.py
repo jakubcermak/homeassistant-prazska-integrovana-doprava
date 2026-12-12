@@ -1,5 +1,9 @@
 DOMAIN = "prazska_integrovana_doprava"
 
+CONF_DEPARTURES = "departures"
+DEFAULT_DEPARTURES = 5
+MAX_DEPARTURES = 20
+
 CONF_STOP_1 = "stop1"
 CONF_STOP_2 = "stop2"
 CONF_STOP_3 = "stop3"
