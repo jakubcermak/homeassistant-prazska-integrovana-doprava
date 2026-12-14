@@ -59,7 +59,7 @@ class TimeTableSensor(SensorEntity):
                 (DOMAIN, "departures")
             },
             name="PID Odjezdy",
-            sw_version=1,
+            sw_version="1",
         )
 
     @property
