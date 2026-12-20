@@ -29,7 +29,7 @@ async def async_setup_entry(
     connector = hass.data[DOMAIN][config_entry.entry_id]
 
     # Add all entities to HA
-    async_add_entities(TimeTableSensor(connector, i) for i in [0, 1, 2, 3, 4])
+    async_add_entities(TimeTableSensor(connector, i) for i in range(connector.departures))
 
 
 class TimeTableSensor(SensorEntity):
